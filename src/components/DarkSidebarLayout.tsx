@@ -71,30 +71,78 @@ export default function DarkSidebarLayout({
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [sidebarWidth, setSidebarWidth] = useState(256);
+  const [isResizing, setIsResizing] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
   const touchStartX = useRef(0);
+  const resizeStartX = useRef(0);
+  const resizeStartWidth = useRef(0);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // 桌面端默认折叠状态
   useEffect(() => {
     if (isDesktop) {
       const saved = localStorage.getItem("sidebar-collapsed");
       if (saved !== null) {
         setIsCollapsed(JSON.parse(saved));
       }
+      const savedWidth = localStorage.getItem("sidebar-width");
+      if (savedWidth) {
+        const w = parseInt(savedWidth, 10);
+        if (w >= 200 && w <= 500) {
+          setSidebarWidth(w);
+        }
+      }
     }
   }, [isDesktop]);
 
-  // 移动端/平板端默认收起侧边栏
   useEffect(() => {
     if (isMobile || isTablet) {
       setIsCollapsed(true);
     }
   }, [isMobile, isTablet]);
+
+  useEffect(() => {
+    if (!isDesktop || isCollapsed) return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isResizing) return;
+      const diff = e.clientX - resizeStartX.current;
+      const newWidth = Math.min(Math.max(resizeStartWidth.current + diff, 200), 500);
+      setSidebarWidth(newWidth);
+    };
+
+    const handleMouseUp = () => {
+      if (isResizing) {
+        setIsResizing(false);
+        document.body.style.cursor = "";
+        document.body.style.userSelect = "";
+        localStorage.setItem("sidebar-width", String(sidebarWidth));
+      }
+    };
+
+    if (isResizing) {
+      document.addEventListener("mousemove", handleMouseMove);
+      document.addEventListener("mouseup", handleMouseUp);
+      document.body.style.cursor = "col-resize";
+      document.body.style.userSelect = "none";
+    }
+
+    return () => {
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [isResizing, isDesktop, isCollapsed, sidebarWidth]);
+
+  const startResize = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsResizing(true);
+    resizeStartX.current = e.clientX;
+    resizeStartWidth.current = sidebarWidth;
+  };
 
   const isActive = (href: string) => {
     if (href === "/app") {
@@ -308,19 +356,29 @@ export default function DarkSidebarLayout({
         <aside
           ref={sidebarRef}
           className={`fixed top-0 left-0 z-50 h-full bg-gradient-to-b from-gray-900 via-gray-800 to-black text-white transition-all duration-300 ease-in-out shadow-2xl ${
-            isCollapsed && !isMobile ? "w-20" : "w-64"
-          } ${isMobile ? (isMobileOpen ? "mobile-drawer-enter translate-x-0" : "-translate-x-full") : "lg:translate-x-0"} ${
+            isMobile ? (isMobileOpen ? "mobile-drawer-enter translate-x-0" : "-translate-x-full") : "lg:translate-x-0"
+          } ${
             isAnimating ? "mobile-drawer-exit" : ""
           }`}
+          style={!isMobile && !isCollapsed ? { width: `${sidebarWidth}px` } : undefined}
         >
           {sidebarContent}
+          {!isMobile && !isCollapsed && (
+            <div
+              onMouseDown={startResize}
+              className="absolute top-0 right-0 w-1 h-full cursor-col-resize hover:w-2 hover:bg-blue-500/30 transition-all active:bg-blue-500/50 group"
+            >
+              <div className="absolute top-1/2 -translate-y-1/2 right-0 w-0.5 h-12 bg-transparent group-hover:bg-white/30 transition-colors" />
+            </div>
+          )}
         </aside>
 
         {/* 主内容区 */}
         <div
           className={`transition-all duration-300 ${
-            !isMobile ? (isCollapsed ? "lg:ml-20" : "lg:ml-64") : ""
+            !isMobile ? (isCollapsed ? "lg:ml-20" : "") : ""
           } ${isMobile ? "pb-16" : ""}`}
+          style={!isMobile && !isCollapsed ? { marginLeft: `${sidebarWidth}px` } : undefined}
         >
           {/* 顶部导航栏 */}
           <header className="sticky top-0 z-30 h-16 md:h-20 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 shadow-lg shadow-gray-200/50 dark:shadow-gray-900/50">
