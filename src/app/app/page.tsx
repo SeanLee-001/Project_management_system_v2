@@ -2777,7 +2777,7 @@ export default function AppPage() {
 
         {/* 竖版布局侧边栏 */}
         {layoutMode === "vertical" && sidebarVisible && (
-          <aside className="fixed top-14 sm:top-16 left-0 z-40 h-[calc(100vh-3.5rem)] w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 overflow-y-auto" data-nav-group>
+          <aside className="fixed top-14 sm:top-16 left-0 z-40 h-[calc(100vh-3.5rem)] w-64 bg-black text-white border-r border-gray-700 overflow-y-auto" data-nav-group>
             <nav className="p-2 space-y-0.5">
               {NAV_GROUPS.map(group => {
             const hasAnyPermission = group.items.some(item => item.permission ? hasTabPermission(item.tab) : true);
@@ -2789,12 +2789,12 @@ export default function AppPage() {
                 <button
                   onClick={() => toggleGroup(group.key)}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
-                    active && !expanded ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                    active && !expanded ? "bg-blue-600 text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"
                   }`}
                 >
                   {group.icon}
                   <span className="flex-1 truncate">{group.sidebarLabel}</span>
-                  {expanded ? <ChevronDown className="w-4 h-4 flex-shrink-0" /> : <ChevronRight className="w-4 h-4 flex-shrink-0" />}
+                  {expanded ? <ChevronDown className="w-4 h-4 flex-shrink-0 text-gray-400" /> : <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />}
                 </button>
                 {expanded && (
                   <div className="ml-6 mt-0.5 space-y-0.5">
@@ -2807,8 +2807,8 @@ export default function AppPage() {
                           onClick={() => setActiveTab(item.tab)}
                           className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                             activeTab === item.tab
-                              ? "bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300"
-                              : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
+                              ? "bg-blue-600 text-white"
+                              : "text-gray-400 hover:bg-gray-800 hover:text-white"
                           }`}
                           >
                             <span className="flex-1">{item.label}</span>
@@ -2826,8 +2826,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("customers")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "customers"
-                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
-                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                      ? "bg-blue-600 text-white"
+                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2841,8 +2841,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("products")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "products"
-                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
-                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                      ? "bg-blue-600 text-white"
+                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2856,8 +2856,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("deliveries")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "deliveries"
-                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
-                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                      ? "bg-blue-600 text-white"
+                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2871,8 +2871,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("financial_management")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "financial_management"
-                      ? "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300"
-                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                      ? "bg-orange-600 text-white"
+                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2886,8 +2886,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("approvals")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "approvals"
-                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
-                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                      ? "bg-blue-600 text-white"
+                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2901,8 +2901,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("knowledge_base")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "knowledge_base"
-                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
-                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                      ? "bg-blue-600 text-white"
+                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2916,8 +2916,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("messages")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "messages"
-                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
-                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                      ? "bg-blue-600 text-white"
+                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

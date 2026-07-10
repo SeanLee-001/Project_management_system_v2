@@ -112,7 +112,7 @@ export default function ChatAssistant() {
           }`}
         >
           {msg.role === "assistant" && (
-            <div className="w-12 h-12 flex-shrink-0 rounded-full bg-gradient-to-br from-red-400 to-orange-500 flex items-center justify-center text-white text-lg shadow-lg overflow-hidden ring-4 ring-red-200">
+            <div className="w-12 h-12 flex-shrink-0 rounded-full bg-gradient-to-br from-red-500 to-orange-600 flex items-center justify-center text-white text-lg shadow-lg overflow-hidden ring-2 ring-gray-600">
               <svg viewBox="0 0 100 100" className="w-full h-full">
                 <circle cx="50" cy="50" r="48" fill="#FF6B35"/>
                 <ellipse cx="50" cy="52" rx="36" ry="38" fill="#FFE0BD"/>
@@ -140,7 +140,7 @@ export default function ChatAssistant() {
             className={`max-w-[80%] px-4 py-3 rounded-2xl shadow-lg transform transition-all hover:scale-105 ${
               msg.role === "user"
                 ? "bg-gradient-to-br from-blue-500 to-cyan-400 text-white rounded-br-md"
-                : "bg-gradient-to-br from-white to-pink-50 text-gray-800 rounded-bl-md border-2 border-pink-200"
+                : "bg-gray-800 text-gray-200 rounded-bl-md border border-gray-600"
             }`}
           >
             <div className="whitespace-pre-wrap break-words text-sm font-medium">
@@ -319,7 +319,7 @@ export default function ChatAssistant() {
     return (
       <button
         onClick={toggleChat}
-        className={`fixed bottom-6 right-6 z-50 bg-gradient-to-br from-pink-500 via-purple-500 to-indigo-500 hover:from-pink-400 hover:via-purple-400 hover:to-indigo-400 text-white rounded-full p-1 shadow-2xl transition-all duration-300 hover:scale-110 ${isBouncing ? 'animate-bounce' : ''}`}
+        className={`fixed bottom-6 right-6 z-50 bg-gray-800 hover:bg-gray-700 text-white rounded-full p-1 shadow-2xl transition-all duration-300 hover:scale-110 ${isBouncing ? 'animate-bounce' : ''}`}
         title={t("openAssistant")}
       >
         {/* 卡通助手头像 */}
@@ -354,9 +354,9 @@ export default function ChatAssistant() {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 w-96 max-w-[calc(100vw-3rem)] flex flex-col bg-gradient-to-br from-pink-50 via-purple-50 to-indigo-50 rounded-3xl shadow-2xl border-4 border-pink-200 overflow-hidden transform transition-all duration-500 animate-[chatSlideIn_0.3s_ease-out]">
+    <div className="fixed bottom-6 right-6 z-50 w-96 max-w-[calc(100vw-3rem)] flex flex-col bg-gray-900 rounded-3xl shadow-2xl border border-gray-700 overflow-hidden transform transition-all duration-500 animate-[chatSlideIn_0.3s_ease-out]">
       {/* Header */}
-      <div className="flex items-center justify-between p-4 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white rounded-t-2xl shadow-lg">
+      <div className="flex items-center justify-between p-4 bg-gray-800 text-white rounded-t-2xl shadow-lg">
         <div className="flex items-center gap-2">
           <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-xl animate-[chatFloat_3s_ease-in-out_infinite] overflow-hidden">
             <svg viewBox="0 0 100 100" className="w-full h-full">
@@ -428,7 +428,7 @@ export default function ChatAssistant() {
       </div>
 
       {/* Messages */}
-      <div className="flex-1 p-4 overflow-y-auto max-h-96 min-h-[300px] space-y-4 bg-white/50 backdrop-blur-sm">
+      <div className="flex-1 p-4 overflow-y-auto max-h-96 min-h-[300px] space-y-4 bg-gray-950">
         {messagesList}
         {(isLoading || isStreaming) && (
           <div className="flex items-start gap-2">
@@ -454,18 +454,18 @@ export default function ChatAssistant() {
                 <path d="M85 55 Q92 60 88 72" stroke="#EF4444" strokeWidth="3" fill="none" strokeLinecap="round"/>
               </svg>
             </div>
-            <div className="bg-gradient-to-br from-white to-pink-50 border-2 border-pink-200 px-4 py-3 rounded-2xl rounded-bl-md shadow-lg">
+            <div className="bg-gray-800 border border-gray-600 px-4 py-3 rounded-2xl rounded-bl-md shadow-lg">
               <div className="flex items-center gap-2">
                 <div
-                  className="w-3 h-3 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full animate-bounce"
+                  className="w-3 h-3 bg-blue-500 rounded-full animate-bounce"
                   style={{ animationDelay: "0ms" }}
                 ></div>
                 <div
-                  className="w-3 h-3 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full animate-bounce"
+                  className="w-3 h-3 bg-blue-500 rounded-full animate-bounce"
                   style={{ animationDelay: "150ms" }}
                 ></div>
                 <div
-                  className="w-3 h-3 bg-gradient-to-r from-pink-400 to-purple-500 rounded-full animate-bounce"
+                  className="w-3 h-3 bg-blue-500 rounded-full animate-bounce"
                   style={{ animationDelay: "300ms" }}
                 ></div>
               </div>
@@ -476,7 +476,7 @@ export default function ChatAssistant() {
       </div>
 
       {/* Input */}
-      <form onSubmit={handleSubmit} className="p-4 border-t-4 border-pink-200 bg-gradient-to-br from-pink-50/50 to-purple-50/50 backdrop-blur-sm">
+      <form onSubmit={handleSubmit} className="p-4 border-t border-gray-600 bg-gray-800">
         <div className="flex gap-2">
           <input
             type="text"
@@ -484,12 +484,12 @@ export default function ChatAssistant() {
             onChange={(e) => setMessage(e.target.value)}
             placeholder={t("inputPlaceholder")}
             disabled={isLoading || isStreaming}
-            className="flex-1 px-4 py-3 border-2 border-pink-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-pink-300 focus:border-pink-400 text-sm font-medium bg-white shadow-inner transition-all duration-200"
+            className="flex-1 px-4 py-3 border border-gray-600 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-500 focus:border-blue-400 text-sm font-medium bg-gray-700 text-white shadow-inner transition-all duration-200"
           />
           <button
             type="submit"
             disabled={!message.trim() || isLoading || isStreaming}
-            className="px-6 py-2 bg-gradient-to-br from-pink-500 to-purple-500 hover:from-pink-400 hover:to-purple-400 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed text-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 disabled:scale-100 flex items-center gap-2 font-semibold"
+            className="px-6 py-2 bg-blue-600 hover:bg-blue-500 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed text-white rounded-2xl shadow-lg transition-all duration-200 hover:scale-105 disabled:scale-100 flex items-center gap-2 font-semibold"
           >
             <span>{t("send")}</span>
             <svg
