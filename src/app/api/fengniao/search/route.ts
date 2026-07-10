@@ -39,7 +39,24 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const data = await res.json();
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      const text = await res.text();
+      return NextResponse.json(
+        { success: false, error: "风鸟 API 返回非 JSON 数据" },
+        { status: 502 }
+      );
+    }
+
+    let data;
+    try {
+      data = await res.json();
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "风鸟 API 响应格式错误" },
+        { status: 502 }
+      );
+    }
 
     if (data.code === 9999) {
       const msg = data.msg || "";

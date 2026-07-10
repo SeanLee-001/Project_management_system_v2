@@ -1098,7 +1098,7 @@ export default function CustomerManagement() {
                   <input
                     type="text"
                     required
-                    value={customerForm.customerName || ''}
+                    value={customerForm.customerName ?? ''}
                     onChange={(e) => {
                       setCustomerForm({ ...customerForm, customerName: e.target.value });
                       handleCompanySearch(e.target.value);
