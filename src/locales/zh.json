@@ -2639,6 +2639,7 @@
     "department": "部门",
     "macAddress": "MAC地址",
     "notBound": "未绑定",
+    "createdAt": "创建时间",
     "actions": "操作",
     "approve": "通过",
     "reject": "驳回",

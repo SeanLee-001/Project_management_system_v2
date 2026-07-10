@@ -2790,6 +2790,7 @@
     "department": "Department",
     "macAddress": "MAC Address",
     "notBound": "Not Bound",
+    "createdAt": "Created At",
     "actions": "Actions",
     "approve": "Approve",
     "reject": "Reject",

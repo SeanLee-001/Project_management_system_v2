@@ -6,10 +6,11 @@ import type { User, UserWithApprover } from "@/storage/database/shared/schema";
 import { UserRole, UserRoleType, UserRoleDisplayNames } from "@/storage/database/shared/schema";
 import { generateImportTemplate, userImportColumns } from "@/utils/excelImport";
 import { ResizableTable, Column } from "@/components/ResizableTable";
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function UserManagement() {
   const t = useTranslations("userManagement");
+  const locale = useLocale();
   const [users, setUsers] = useState<UserWithApprover[]>([]);
   const [roles, setRoles] = useState<any[]>([]); // 角色列表
   const [departments, setDepartments] = useState<any[]>([]); // 部门列表
@@ -564,6 +565,17 @@ export default function UserManagement() {
       ) : (
         <span className="text-xs text-gray-400 dark:text-gray-500">{t("notBound")}</span>
       ),
+    },
+    {
+      key: "createdAt",
+      title: t("createdAt"),
+      width: 170,
+      sortable: true,
+      render: (value) => {
+        if (!value) return "-";
+        const date = new Date(value);
+        return date.toLocaleString(locale === 'en' ? 'en-US' : 'zh-CN');
+      },
     },
     {
       key: "actions",
