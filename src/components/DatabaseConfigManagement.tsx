@@ -39,9 +39,15 @@ export default function DatabaseConfigManagement() {
   const [showPassword, setShowPassword] = useState(false);
   const [activeConfigName, setActiveConfigName] = useState<string | null>(null);
 
+  const [fnApiKey, setFnApiKey] = useState("");
+  const [fnApiTestResult, setFnApiTestResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [fnApiTesting, setFnApiTesting] = useState(false);
+  const [fnApiSaving, setFnApiSaving] = useState(false);
+
   // 获取已保存的配置文件列表
   useEffect(() => {
     fetchSavedConfigs();
+    fetchFnApiKey();
   }, []);
 
   const fetchSavedConfigs = async () => {
@@ -53,6 +59,80 @@ export default function DatabaseConfigManagement() {
       }
     } catch (error) {
       console.error("获取配置列表失败:", error);
+    }
+  };
+
+  const fetchFnApiKey = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const headers: HeadersInit = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch("/api/settings/fengniao", { headers, credentials: "include" });
+      const json = await res.json();
+      if (json.success && json.data) {
+        setFnApiKey(json.data.fn_api_key || "");
+      }
+    } catch (error) {
+      console.error("获取风鸟配置失败:", error);
+    }
+  };
+
+  const handleSaveFnApiKey = async () => {
+    setFnApiSaving(true);
+    try {
+      const token = localStorage.getItem("token");
+      const headers: HeadersInit = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch("/api/settings/fengniao", {
+        method: "PUT",
+        headers,
+        credentials: "include",
+        body: JSON.stringify({ fn_api_key: fnApiKey }),
+      });
+
+      if (res.status === 401 || res.status === 403) {
+        alert(t("loginExpired"));
+        return;
+      }
+
+      const json = await res.json();
+      if (json.success) {
+        alert(t("fengniaoApiKeySaved"));
+      } else {
+        alert(t("saveFailed") + " " + (json.error || ""));
+      }
+    } catch (error) {
+      console.error("保存风鸟配置失败:", error);
+      alert(t("saveConfigFailed"));
+    } finally {
+      setFnApiSaving(false);
+    }
+  };
+
+  const handleTestFnApiKey = async () => {
+    if (!fnApiKey.trim()) {
+      setFnApiTestResult({ success: false, message: t("pleaseEnterFnApiKey") });
+      return;
+    }
+
+    setFnApiTesting(true);
+    setFnApiTestResult(null);
+
+    try {
+      const res = await fetch(`/api/fengniao/search?key=${encodeURIComponent("腾讯")}`);
+      const json = await res.json();
+
+      if (json.success) {
+        setFnApiTestResult({ success: true, message: t("fengniaoApiTestSuccess") });
+      } else {
+        setFnApiTestResult({ success: false, message: json.error || t("fengniaoApiTestFailed") });
+      }
+    } catch (error) {
+      setFnApiTestResult({ success: false, message: t("fengniaoApiTestFailed") + " " + String(error) });
+    } finally {
+      setFnApiTesting(false);
     }
   };
 
@@ -612,6 +692,57 @@ export default function DatabaseConfigManagement() {
             <p className="text-xs text-gray-500 dark:text-gray-400">
               {t("currentConnectionInfo")}
             </p>
+          </div>
+
+          {/* 风鸟API设置 */}
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mt-4">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+              {t("fengniaoApiSettings")}
+            </h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+              {t("fengniaoApiSettingsDesc")}
+            </p>
+
+            <div className="mb-4">
+              <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                {t("fengniaoApiKey")}
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="password"
+                  value={fnApiKey}
+                  onChange={(e) => setFnApiKey(e.target.value)}
+                  className="flex-1 rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                  placeholder={t("fengniaoApiKeyPlaceholder")}
+                />
+              </div>
+              <p className="mt-1 text-xs text-gray-400">
+                {t("fengniaoApiKeyHint")}
+              </p>
+            </div>
+
+            <div className="flex gap-3 mb-4">
+              <button
+                onClick={handleSaveFnApiKey}
+                disabled={fnApiSaving}
+                className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {fnApiSaving ? "..." : t("saveConfig")}
+              </button>
+              <button
+                onClick={handleTestFnApiKey}
+                disabled={fnApiTesting}
+                className="rounded-md border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 disabled:opacity-50"
+              >
+                {fnApiTesting ? "..." : t("testConnection")}
+              </button>
+            </div>
+
+            {fnApiTestResult && (
+              <div className={`rounded-md p-3 text-sm ${fnApiTestResult.success ? "bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300" : "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300"}`}>
+                {fnApiTestResult.message}
+              </div>
+            )}
           </div>
         </div>
       </div>

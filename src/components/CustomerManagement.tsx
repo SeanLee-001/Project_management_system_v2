@@ -31,6 +31,50 @@ export default function CustomerManagement() {
   const [hasContactPermission, setHasContactPermission] = useState<boolean | null>(null);
   const t = useTranslations("customer");
 
+  const allCustomerColumnKeys = ["createdAt", "customerCode", "customerName", "creditCode", "customerType", "phone", "address", "status"];
+  const [visibleColumns, setVisibleColumns] = useState<Set<string>>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("customers-visible-columns");
+      if (saved) {
+        try {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr) && arr.length > 0) return new Set(arr);
+        } catch {}
+      }
+    }
+    return new Set(allCustomerColumnKeys);
+  });
+  const [showColumnDropdown, setShowColumnDropdown] = useState(false);
+  const columnDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    localStorage.setItem("customers-visible-columns", JSON.stringify([...visibleColumns]));
+  }, [visibleColumns]);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (columnDropdownRef.current && !columnDropdownRef.current.contains(e.target as Node)) {
+        setShowColumnDropdown(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const toggleColumn = (key: string) => {
+    setVisibleColumns(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  };
+
+  const selectAllColumns = () => setVisibleColumns(new Set(allCustomerColumnKeys));
+
   // 检查权限
   useEffect(() => {
     const checkPermissions = async () => {
@@ -53,6 +97,91 @@ export default function CustomerManagement() {
     customerType: "terminal" as CustomerType,
     status: "active" as CustomerStatus,
   });
+
+  // 风鸟企业搜索
+  const [companyResults, setCompanyResults] = useState<Array<{ entid: string; name: string }>>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [showCompanyDropdown, setShowCompanyDropdown] = useState(false);
+  const [isFetchingCreditCode, setIsFetchingCreditCode] = useState(false);
+  const companyDropdownRef = useRef<HTMLDivElement>(null);
+  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // 风鸟企业模糊搜索（带debounce）
+  const handleCompanySearch = (keyword: string) => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+
+    if (!keyword || keyword.trim().length < 2) {
+      setCompanyResults([]);
+      setShowCompanyDropdown(false);
+      return;
+    }
+
+    debounceTimerRef.current = setTimeout(async () => {
+      setIsSearching(true);
+      setCompanyResults([]);
+
+      try {
+        const res = await fetch(`/api/fengniao/search?key=${encodeURIComponent(keyword.trim())}`);
+        const json = await res.json();
+
+        if (json.success && json.data) {
+          const results = Array.isArray(json.data) ? json.data : (json.data.data || json.data.records || []);
+          const mapped = results.map((item: any) => ({
+            entid: item.entid,
+            name: item.entname || item.companyName || item.name,
+          }));
+          setCompanyResults(mapped);
+          setShowCompanyDropdown(mapped.length > 0);
+        } else {
+          setCompanyResults([]);
+          setShowCompanyDropdown(false);
+        }
+      } catch {
+        setCompanyResults([]);
+        setShowCompanyDropdown(false);
+      } finally {
+        setIsSearching(false);
+      }
+    }, 300);
+  };
+
+  // 选择企业后自动获取信用代码
+  const handleSelectCompany = async (entid: string, name: string) => {
+    setCustomerForm(prev => ({ ...prev, customerName: name }));
+    setShowCompanyDropdown(false);
+    setCompanyResults([]);
+
+    setIsFetchingCreditCode(true);
+    try {
+      const res = await fetch(`/api/fengniao/info?entid=${encodeURIComponent(entid)}`);
+      const json = await res.json();
+
+      if (json.success && json.data) {
+        const info = json.data.data || json.data;
+        const creditCode = info.creditCode || info.credit_code || info.uniscId || "";
+        if (creditCode) {
+          setCustomerForm(prev => ({ ...prev, creditCode, customerName: name }));
+        }
+      }
+    } catch {
+      // 静默失败，用户可手动输入信用代码
+    } finally {
+      setIsFetchingCreditCode(false);
+    }
+  };
+
+  // 点击外部关闭下拉
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (companyDropdownRef.current && !companyDropdownRef.current.contains(e.target as Node)) {
+        setShowCompanyDropdown(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const [contactForm, setContactForm] = useState({
     contactType: "procurement" as ContactType,
@@ -610,6 +739,50 @@ export default function CustomerManagement() {
           >
             {t("newCustomer")}
           </button>
+          <div className="relative" ref={columnDropdownRef}>
+            <button
+              onClick={() => setShowColumnDropdown(!showColumnDropdown)}
+              className="group inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2.5 text-gray-700 font-medium shadow-sm border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:border-gray-600"
+              title={t("columnSettings")}
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span className="hidden sm:inline">{t("columnSettings")}</span>
+            </button>
+
+            {showColumnDropdown && (
+              <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-50 py-2">
+                <div className="px-3 py-2 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{t("selectColumns")}</span>
+                  <button
+                    onClick={selectAllColumns}
+                    className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                  >
+                    {t("selectAll")}
+                  </button>
+                </div>
+                <div className="max-h-60 overflow-y-auto py-1">
+                  {allCustomerColumnKeys.map(key => (
+                    <label
+                      key={key}
+                      className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={visibleColumns.has(key)}
+                        onChange={() => toggleColumn(key)}
+                        className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700"
+                      />
+                      <span className="text-sm text-gray-700 dark:text-gray-300">
+                        {customerColumns.find(col => col.key === key)?.title || key}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -692,7 +865,7 @@ export default function CustomerManagement() {
         <>
           {viewType === "table" ? (
             <ResizableTable
-              columns={customerColumns}
+              columns={customerColumns.filter(col => col.key === "actions" || visibleColumns.has(col.key))}
               data={customers.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
               storageKey="customers"
             />
@@ -921,16 +1094,44 @@ export default function CustomerManagement() {
                 <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
                   {t("customerName")} *
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={customerForm.customerName}
-                  onChange={(e) =>
-                    setCustomerForm({ ...customerForm, customerName: e.target.value })
-                  }
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                  placeholder={t("customerNamePlaceholder")}
-                />
+                <div className="relative" ref={companyDropdownRef}>
+                  <input
+                    type="text"
+                    required
+                    value={customerForm.customerName || ''}
+                    onChange={(e) => {
+                      setCustomerForm({ ...customerForm, customerName: e.target.value });
+                      handleCompanySearch(e.target.value);
+                    }}
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    placeholder={t("customerNamePlaceholder")}
+                    autoComplete="off"
+                  />
+                  {isSearching && (
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                      <div className="w-4 h-4 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                  )}
+                  {showCompanyDropdown && companyResults.length > 0 && (
+                    <div className="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-50 max-h-60 overflow-y-auto">
+                      {companyResults.map((company) => (
+                        <button
+                          key={company.entid}
+                          type="button"
+                          onClick={() => handleSelectCompany(company.entid, company.name)}
+                          className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 border-b border-gray-100 dark:border-gray-700 last:border-b-0"
+                        >
+                          {company.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {isFetchingCreditCode && (
+                  <p className="mt-1 text-xs text-blue-500 dark:text-blue-400">
+                    {t("fetchingCompanyInfo")}
+                  </p>
+                )}
               </div>
               <div className="mb-4">
                 <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">

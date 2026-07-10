@@ -1066,7 +1066,10 @@
     "contractStats": "Contract Statistics",
     "totalRecords": "{count} total records",
     "page": "Page {current} / {total}",
-    "codeLabel": "Contract Code"
+    "codeLabel": "Contract Code",
+    "columnSettings": "Column Settings",
+    "selectColumns": "Select columns to display",
+    "selectAll": "Select All"
   },
   "customer": {
     "createFailed": "Creation failed",
@@ -1202,7 +1205,11 @@
     "totalTransactionAmount": "Total Transaction Amount",
     "collectedAmount": "Collected Amount",
     "pendingAmount": "Pending Amount",
-    "name": "Customer Name"
+    "name": "Customer Name",
+    "fetchingCompanyInfo": "Fetching company info...",
+    "columnSettings": "Column Settings",
+    "selectColumns": "Select columns to display",
+    "selectAll": "Select All"
   },
   "databaseConfigManagement": {
     "pleaseFillConnectionInfo": "Please fill in connection info",
@@ -1271,7 +1278,16 @@
     "importFailed": "Import failed",
     "currentConnection": "Current Connection",
     "connected": "Connected",
-    "currentConnectionInfo": "Current Connection Info"
+    "currentConnectionInfo": "Current Connection Info",
+    "fengniaoApiSettings": "Fengniao API Settings",
+    "fengniaoApiSettingsDesc": "Configure the Fengniao enterprise search API key for auto-filling business registration info in customer management. Get your key from the Fengniao website \"Account Settings > API Key\" page.",
+    "fengniaoApiKey": "Fengniao API Key",
+    "fengniaoApiKeyPlaceholder": "Enter Fengniao API Key",
+    "fengniaoApiKeyHint": "The key is shown only once upon creation. Multiple keys share the same daily quota.",
+    "pleaseEnterFnApiKey": "Please enter Fengniao API Key",
+    "fengniaoApiKeySaved": "Fengniao API Key saved successfully",
+    "fengniaoApiTestSuccess": "Fengniao API connection test successful",
+    "fengniaoApiTestFailed": "Fengniao API connection test failed"
   },
   "delivery": {
     "common": {
@@ -2799,6 +2815,10 @@
     "unbindMac": "Unbind MAC",
     "bindMac": "Bind MAC",
     "delete": "Delete",
+    "columnSettings": "Column Settings",
+    "selectColumns": "Select columns to display",
+    "selectAll": "Select All",
+    "saveSelected": "Apply",
     "title": "User Management",
     "downloadTemplate": "Download Template",
     "importing": "Importing",
@@ -3168,7 +3188,10 @@
     "noMembers": "No members",
     "selectExcelFile": "Select Excel file",
     "selected": "Selected",
-    "overdueDays": "Overdue {days} days"
+    "overdueDays": "Overdue {days} days",
+    "columnSettings": "Column Settings",
+    "selectColumns": "Select columns to display",
+    "selectAll": "Select All"
   },
   "task": {
     "taskCreated": "Task created",
@@ -3745,7 +3768,10 @@
     "yearSuffix": "年",
     "backToOrderManagement": "Back to Order Management",
     "currency": "CNY",
-    "noData": "No data"
+    "noData": "No data",
+    "columnSettings": "Column Settings",
+    "selectColumns": "Select columns to display",
+    "selectAll": "Select All"
   },
   "knowledge": {
     "title": "Knowledge Base",
@@ -4298,7 +4324,10 @@
     "descriptionLabel": "Description",
     "disabledWarning": "Disabled products cannot be edited",
     "noCodePermission": "No permission",
-    "getCompanyNameFailed": "Failed to get company name"
+    "getCompanyNameFailed": "Failed to get company name",
+    "columnSettings": "Column Settings",
+    "selectColumns": "Select columns to display",
+    "selectAll": "Select All"
   },
   "utility": {
     "productCode": "Product Code Generator",

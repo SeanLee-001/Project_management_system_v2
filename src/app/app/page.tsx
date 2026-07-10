@@ -178,6 +178,49 @@ const ROLE_CODE_MAP: Record<string, string> = {
 export default function AppPage() {
   const router = useRouter();
   const t = useTranslations();
+  const allProjectColumnKeys = ["createdAt", "projectCode", "name", "status", "customerName", "startDate", "endDate", "duration"];
+  const [visibleColumns, setVisibleColumns] = useState<Set<string>>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("projects-tab-visible-columns");
+      if (saved) {
+        try {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr) && arr.length > 0) return new Set(arr);
+        } catch {}
+      }
+    }
+    return new Set(allProjectColumnKeys);
+  });
+  const [showProjectColumnDropdown, setShowProjectColumnDropdown] = useState(false);
+  const projectColumnDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    localStorage.setItem("projects-tab-visible-columns", JSON.stringify([...visibleColumns]));
+  }, [visibleColumns]);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (projectColumnDropdownRef.current && !projectColumnDropdownRef.current.contains(e.target as Node)) {
+        setShowProjectColumnDropdown(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const toggleColumn = (key: string) => {
+    setVisibleColumns(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  };
+
+  const selectAllColumns = () => setVisibleColumns(new Set(allProjectColumnKeys));
   const locale = useLocale();
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [userPermissions, setUserPermissions] = useState<Record<string, string[]>>({});
@@ -2777,7 +2820,7 @@ export default function AppPage() {
 
         {/* 竖版布局侧边栏 */}
         {layoutMode === "vertical" && sidebarVisible && (
-          <aside className="fixed top-14 sm:top-16 left-0 z-40 h-[calc(100vh-3.5rem)] w-64 bg-black text-white border-r border-gray-700 overflow-y-auto" data-nav-group>
+          <aside className="fixed top-14 sm:top-16 left-0 z-40 h-[calc(100vh-3.5rem)] w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 overflow-y-auto" data-nav-group>
             <nav className="p-2 space-y-0.5">
               {NAV_GROUPS.map(group => {
             const hasAnyPermission = group.items.some(item => item.permission ? hasTabPermission(item.tab) : true);
@@ -2789,12 +2832,12 @@ export default function AppPage() {
                 <button
                   onClick={() => toggleGroup(group.key)}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
-                    active && !expanded ? "bg-blue-600 text-white" : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                    active && !expanded ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                   }`}
                 >
                   {group.icon}
                   <span className="flex-1 truncate">{group.sidebarLabel}</span>
-                  {expanded ? <ChevronDown className="w-4 h-4 flex-shrink-0 text-gray-400" /> : <ChevronRight className="w-4 h-4 flex-shrink-0 text-gray-400" />}
+                  {expanded ? <ChevronDown className="w-4 h-4 flex-shrink-0" /> : <ChevronRight className="w-4 h-4 flex-shrink-0" />}
                 </button>
                 {expanded && (
                   <div className="ml-6 mt-0.5 space-y-0.5">
@@ -2807,8 +2850,8 @@ export default function AppPage() {
                           onClick={() => setActiveTab(item.tab)}
                           className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                             activeTab === item.tab
-                              ? "bg-blue-600 text-white"
-                              : "text-gray-400 hover:bg-gray-800 hover:text-white"
+                              ? "bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300"
+                              : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700"
                           }`}
                           >
                             <span className="flex-1">{item.label}</span>
@@ -2826,8 +2869,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("customers")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "customers"
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2841,8 +2884,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("products")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "products"
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2856,8 +2899,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("deliveries")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "deliveries"
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2871,8 +2914,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("financial_management")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "financial_management"
-                      ? "bg-orange-600 text-white"
-                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                      ? "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300"
+                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2886,8 +2929,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("approvals")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "approvals"
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2901,8 +2944,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("knowledge_base")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "knowledge_base"
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -2916,8 +2959,8 @@ export default function AppPage() {
                   onClick={() => setActiveTab("messages")}
                   className={`w-full flex items-center gap-3 px-3 py-3 rounded-lg text-lg font-medium transition-colors ${
                     activeTab === "messages"
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+                      : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                   }`}
                 >
                   <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -3469,6 +3512,50 @@ export default function AppPage() {
                   >
                     {t("project.addProject")}
                   </button>
+                  <div className="relative" ref={projectColumnDropdownRef}>
+                    <button
+                      onClick={() => setShowProjectColumnDropdown(!showProjectColumnDropdown)}
+                      className="group inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2.5 text-gray-700 font-medium shadow-sm border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:border-gray-600"
+                      title={t("project.columnSettings")}
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                      </svg>
+                      <span className="hidden sm:inline">{t("project.columnSettings")}</span>
+                    </button>
+
+                    {showProjectColumnDropdown && (
+                      <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-50 py-2">
+                        <div className="px-3 py-2 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+                          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{t("project.selectColumns")}</span>
+                          <button
+                            onClick={selectAllColumns}
+                            className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                          >
+                            {t("project.selectAll")}
+                          </button>
+                        </div>
+                        <div className="max-h-60 overflow-y-auto py-1">
+                          {allProjectColumnKeys.map(key => (
+                            <label
+                              key={key}
+                              className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={visibleColumns.has(key)}
+                                onChange={() => toggleColumn(key)}
+                                className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700"
+                              />
+                              <span className="text-sm text-gray-700 dark:text-gray-300">
+                                {projectColumns.find(col => col.key === key)?.title || key}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                   <button
                     onClick={handleExportProjects}
                     className="rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600 text-sm"
@@ -3641,7 +3728,7 @@ export default function AppPage() {
               {projectViewMode === 'table' && (
                 <div className="border border-gray-200 dark:border-gray-700 rounded-lg">
                   <ResizableTable
-                    columns={projectColumns}
+                    columns={projectColumns.filter(col => col.key === "actions" || visibleColumns.has(col.key))}
                     data={paginatedProjects}
                     storageKey="projects"
                   />

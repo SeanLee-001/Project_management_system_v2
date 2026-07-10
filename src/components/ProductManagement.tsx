@@ -17,6 +17,49 @@ type ProductViewType = "management" | "code";
 
 export default function ProductManagement() {
   const t = useTranslations();
+  const allProductColumnKeys = ["createdAt", "materialCode", "materialName", "projectName", "specification", "imageUrl", "description", "status"];
+  const [visibleColumns, setVisibleColumns] = useState<Set<string>>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("products-visible-columns");
+      if (saved) {
+        try {
+          const arr = JSON.parse(saved);
+          if (Array.isArray(arr) && arr.length > 0) return new Set(arr);
+        } catch {}
+      }
+    }
+    return new Set(allProductColumnKeys);
+  });
+  const [showColumnDropdown, setShowColumnDropdown] = useState(false);
+  const columnDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    localStorage.setItem("products-visible-columns", JSON.stringify([...visibleColumns]));
+  }, [visibleColumns]);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (columnDropdownRef.current && !columnDropdownRef.current.contains(e.target as Node)) {
+        setShowColumnDropdown(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const toggleColumn = (key: string) => {
+    setVisibleColumns(prev => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  };
+
+  const selectAllColumns = () => setVisibleColumns(new Set(allProductColumnKeys));
   const locale = useLocale();
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -662,6 +705,50 @@ ${t("product.failed")}: ${failed} ${t("product.items")}`;
             >
               {t("product.newProduct")}
             </button>
+          <div className="relative" ref={columnDropdownRef}>
+            <button
+              onClick={() => setShowColumnDropdown(!showColumnDropdown)}
+              className="group inline-flex items-center gap-2 rounded-lg bg-white px-3 py-2.5 text-gray-700 font-medium shadow-sm border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all dark:bg-gray-800 dark:text-gray-200 dark:border-gray-700 dark:hover:bg-gray-700 dark:hover:border-gray-600"
+              title={t("product.columnSettings")}
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span className="hidden sm:inline">{t("product.columnSettings")}</span>
+            </button>
+
+            {showColumnDropdown && (
+              <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-50 py-2">
+                <div className="px-3 py-2 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{t("product.selectColumns")}</span>
+                  <button
+                    onClick={selectAllColumns}
+                    className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                  >
+                    {t("product.selectAll")}
+                  </button>
+                </div>
+                <div className="max-h-60 overflow-y-auto py-1">
+                  {allProductColumnKeys.map(key => (
+                    <label
+                      key={key}
+                      className="flex items-center gap-2 px-3 py-2 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={visibleColumns.has(key)}
+                        onChange={() => toggleColumn(key)}
+                        className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700"
+                      />
+                      <span className="text-sm text-gray-700 dark:text-gray-300">
+                        {productColumns.find(col => col.key === key)?.title || key}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
           </div>
         )}
       </div>
@@ -720,7 +807,7 @@ ${t("product.failed")}: ${failed} ${t("product.items")}`;
 
           {viewType === "table" ? (
             <ResizableTable
-              columns={productColumns}
+              columns={productColumns.filter(col => col.key === "actions" || visibleColumns.has(col.key))}
               data={products.slice((currentPage - 1) * pageSize, currentPage * pageSize)}
               storageKey="products"
               showPagination={false}

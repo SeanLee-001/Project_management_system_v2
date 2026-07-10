@@ -1068,7 +1068,10 @@
     "contractStats": "合同统计",
     "totalRecords": "共 {count} 条记录",
     "page": "第 {current} / {total} 页",
-    "codeLabel": "合同编号"
+    "codeLabel": "合同编号",
+    "columnSettings": "列设置",
+    "selectColumns": "选择要显示的列",
+    "selectAll": "全选"
   },
   "customer": {
     "createFailed": "创建失败",
@@ -1204,7 +1207,11 @@
     "totalTransactionAmount": "交易总额",
     "collectedAmount": "已收金额",
     "pendingAmount": "待收金额",
-    "name": "客户名称"
+    "name": "客户名称",
+    "fetchingCompanyInfo": "正在获取企业信息...",
+    "columnSettings": "列设置",
+    "selectColumns": "选择要显示的列",
+    "selectAll": "全选"
   },
   "databaseConfigManagement": {
     "pleaseFillConnectionInfo": "请填写连接信息",
@@ -1274,7 +1281,16 @@
     "importFailed": "导入失败",
     "currentConnection": "当前连接",
     "connected": "已连接",
-    "currentConnectionInfo": "当前连接信息"
+    "currentConnectionInfo": "当前连接信息",
+    "fengniaoApiSettings": "风鸟API设置",
+    "fengniaoApiSettingsDesc": "配置风鸟企业查询API密钥，用于客户管理中自动查询工商信息。密钥获取请前往风鸟官网 \"账户设置 > API Key\" 页面生成。",
+    "fengniaoApiKey": "风鸟 API Key",
+    "fengniaoApiKeyPlaceholder": "请输入风鸟 API Key",
+    "fengniaoApiKeyHint": "生成后仅展示一次，请妥善保存。多个 Key 共用同一账号每日额度。",
+    "pleaseEnterFnApiKey": "请输入风鸟 API Key",
+    "fengniaoApiKeySaved": "风鸟 API Key 保存成功",
+    "fengniaoApiTestSuccess": "风鸟 API 连接测试成功",
+    "fengniaoApiTestFailed": "风鸟 API 连接测试失败"
   },
   "delivery": {
     "jsbarcode": "条形码",
@@ -2014,7 +2030,10 @@
     },
     "table": {
       "loading": "加载中...",
-      "noData": "暂无数据"
+    "noData": "暂无数据",
+    "columnSettings": "列设置",
+    "selectColumns": "选择要显示的列",
+    "selectAll": "全选"
     },
     "cell": {
       "clickInput": "点击输入",
@@ -2648,6 +2667,10 @@
     "unbindMac": "解绑MAC",
     "bindMac": "绑定MAC",
     "delete": "删除",
+    "columnSettings": "列设置",
+    "selectColumns": "选择要显示的列",
+    "selectAll": "全选",
+    "saveSelected": "确定",
     "title": "用户管理",
     "downloadTemplate": "下载模板",
     "importing": "导入中...",
@@ -3017,7 +3040,10 @@
     "noMembers": "暂无成员",
     "selectExcelFile": "选择Excel文件",
     "selected": "已选择",
-    "overdueDays": "逾期 {days} 天"
+    "overdueDays": "逾期 {days} 天",
+    "columnSettings": "列设置",
+    "selectColumns": "选择要显示的列",
+    "selectAll": "全选"
   },
   "task": {
     "taskCreated": "任务已创建",
@@ -3594,7 +3620,10 @@
     "yearSuffix": "年",
     "backToOrderManagement": "返回订单管理",
     "currency": "元",
-    "noData": "暂无数据"
+    "noData": "暂无数据",
+    "columnSettings": "列设置",
+    "selectColumns": "选择要显示的列",
+    "selectAll": "全选"
   },
   "knowledge": {
     "title": "知识库",
@@ -4148,7 +4177,10 @@
     "descriptionLabel": "描述",
     "disabledWarning": "已停用的产品无法编辑",
     "noCodePermission": "无权限",
-    "getCompanyNameFailed": "获取公司名称失败"
+    "getCompanyNameFailed": "获取公司名称失败",
+    "columnSettings": "列设置",
+    "selectColumns": "选择要显示的列",
+    "selectAll": "全选"
   },
   "utility": {
     "productCode": "产品编码生成器",
